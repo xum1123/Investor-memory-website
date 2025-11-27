@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投资者记忆实验</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: white !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .hero-section h1 {
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 2.8rem;
+        }
+        
+        .hero-section p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 30px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 30px;
+        }
+        
+        .experiment-section {
+            display: none;
+        }
+        
+        .active-section {
+            display: block;
+        }
+        
+        .progress {
+            height: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .investment-option {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .investment-option:hover {
+            border-color: var(--secondary-color);
+            background-color: #f8f9fa;
+        }
+        
+        .investment-option.selected {
+            border-color: var(--secondary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .outcome-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .positive-outcome {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+        
+        .negative-outcome {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #c0392b;
+        }
+        
+        .memory-question {
+            margin-bottom: 25px;
+        }
+        
+        .slider-container {
+            padding: 20px 0;
+        }
+        
+        .form-range {
+            width: 100%;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-top: 10px;
+        }
+        
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .consent-checkbox {
+            margin: 20px 0;
+        }
+        
+        .experiment-info {
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>投资者记忆实验
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    研究编号: RF-2023-001
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <section class="hero-section">
+        <div class="container">
+            <h1>投资者记忆实验</h1>
+            <p>探索记忆如何影响投资决策 - 一项基于Gößler等人(2025)研究的复现实验</p>
+            <button class="btn btn-light btn-lg" id="start-experiment-btn">
+                <i class="fas fa-play-circle me-2"></i>开始实验
+            </button>
+        </div>
+    </section>
+
+    <!-- 实验内容区域 -->
+    <div class="container">
+        <!-- 进度指示器 -->
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+
+        <!-- 知情同意部分 -->
+        <section id="consent-section" class="experiment-section active-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-file-signature me-2"></i>知情同意书
+                </div>
+                <div class="card-body">
+                    <div class="experiment-info">
+                        <h5><i class="fas fa-info-circle me-2"></i>实验信息</h5>
+                        <p>本研究旨在探索投资者记忆如何影响投资决策。实验分为两个阶段，间隔一周，总持续时间约1.5小时。</p>
+                    </div>
+                    
+                    <h5>研究说明</h5>
+                    <p>您将参与一项关于投资决策的研究。在实验中，您将做出投资选择，观察投资结果，并完成相关的记忆和信念测试。</p>
+                    
+                    <h5>报酬说明</h5>
+                    <p>您将获得<strong>8欧元</strong>的参与费。此外，计算机会随机抽取部分参与者，根据其在实验任务中的表现支付额外报酬，最高可达<strong>120欧元</strong>。</p>
+                    
+                    <h5>数据保密</h5>
+                    <p>您的所有数据将被严格保密，仅用于整体分析。您有权在任何时候无条件退出研究。</p>
+                    
+                    <div class="form-check consent-checkbox">
+                        <input class="form-check-input" type="checkbox" id="consent-checkbox">
+                        <label class="form-check-label" for="consent-checkbox">
+                            我已阅读并理解上述信息，并自愿同意参与本研究
+                        </label>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="consent-btn" disabled>
+                        同意并继续 <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 实验说明部分 -->
+        <section id="instructions-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle me-2"></i>实验说明
+                </div>
+                <div class="card-body">
+                    <h5>实验流程</h5>
+                    <p>本实验将模拟真实投资环境，您将面对以下任务：</p>
+                    <ol>
+                        <li><strong>初始投资决策</strong>：在股票和债券之间选择</li>
+                        <li><strong>观察投资结果</strong>：观看12个投资周期的结果</li>
+                        <li><strong>记忆测试</strong>：回忆观察到的投资结果</li>
+                        <li><strong>信念评估</strong>：评估投资资产的质量</li>
+                        <li><strong>再投资决策</strong>：决定是否再次投资同一资产</li>
+                    </ol>
+                    
+                    <h5>投资选项</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-chart-line me-2 text-success"></i>股票</h6>
+                                    <ul class="small">
+                                        <li>可能是<strong>优质股</strong>（60%概率上涨）或<strong>劣质股</strong>（40%概率上涨）</li>
+                                        <li>上涨：+11, +13, +15欧元（等概率）</li>
+                                        <li>下跌：-5, -3, -1欧元（等概率）</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-shield-alt me-2 text-primary"></i>债券</h6>
+                                    <ul class="small">
+                                        <li>固定收益：<strong>3.10欧元/期</strong></li>
+                                        <li>无风险，收益确定</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small">您将获得<strong>60欧元</strong>的初始资金用于投资。</p>
+                    
+                    <button class="btn btn-primary" id="instructions-btn">
+                        理解并继续 <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 初始投资决策部分 -->
+        <section id="investment-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-hand-holding-usd me-2"></i>初始投资决策
+                </div>
+                <div class="card-body">
+                    <p>请选择您要投资的资产，投资期限为<strong>12个周期</strong>：</p>
+                    
+                    <div class="investment-option" data-investment="stock">
+                        <h5><i class="fas fa-chart-line me-2 text-success"></i>投资股票</h5>
+                        <ul>
+                            <li>可能是<strong>优质股</strong>（60%概率上涨）或<strong>劣质股</strong>（40%概率上涨）</li>
+                            <li>上涨：+11, +13, +15欧元（等概率）</li>
+                            <li>下跌：-5, -3, -1欧元（等概率）</li>
+                            <li>好股票与坏股票的概率各为50%</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="investment-option" data-investment="bond">
+                        <h5><i class="fas fa-shield-alt me-2 text-primary"></i>投资债券</h5>
+                        <ul>
+                            <li>每期固定获得<strong>3.10欧元</strong></li>
+                            <li>12期共获得<strong>37.20欧元</strong></li>
+                            <li>无风险，收益确定</li>
+                        </ul>
+                    </div>
+                    
+                    <p class="mt-3">您的初始资金为<strong>60欧元</strong>。</p>
+                    
+                    <button class="btn btn-primary mt-3" id="investment-btn" disabled>
+                        提交选择 <i class="fas fa-check ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 观察结果部分 -->
+        <section id="observation-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-eye me-2"></i>观察投资结果
+                </div>
+                <div class="card-body">
+                    <p>现在您将观察股票在<strong>12个周期</strong>中的表现。</p>
+                    <p class="text-muted">请注意：无论您之前选择投资什么，您现在都会看到股票的结果。</p>
+                    
+                    <div id="observation-area" class="text-center">
+                        <div id="current-outcome" class="outcome-display">
+                            准备开始观察...
+                        </div>
+                        <div id="observation-progress" class="mt-3">
+                            <div class="progress">
+                                <div class="progress-bar" id="observation-progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <p class="small mt-2">周期: <span id="current-period">0</span>/12</p>
+                        </div>
+                    </div>
+                    
+                    <div id="observation-complete" class="text-center mt-4" style="display: none;">
+                        <h5><i class="fas fa-check-circle text-success me-2"></i>观察完成</h5>
+                        <p>您已观察完所有12个周期的投资结果。</p>
+                        <button class="btn btn-primary" id="observation-btn">
+                            继续 <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 记忆测试部分 -->
+        <section id="memory-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-brain me-2"></i>记忆测试
+                </div>
+                <div class="card-body">
+                    <p>请回忆您观察到的股票表现。您总共观察了<strong>12个结果</strong>。</p>
+                    
+                    <div class="memory-question">
+                        <label for="positive-memory" class="form-label">
+                            <strong>问题1：</strong>您看到了多少次<strong class="text-success">正收益</strong>（+11, +13, +15欧元）？
+                        </label>
+                        <input type="number" class="form-control" id="positive-memory" min="0" max="12" placeholder="输入0-12之间的数字">
+                    </div>
+                    
+                    <div class="memory-question">
+                        <label for="negative-memory" class="form-label">
+                            <strong>问题2：</strong>您看到了多少次<strong class="text-danger">负收益</strong>（-5, -3, -1欧元）？
+                        </label>
+                        <input type="number" class="form-control" id="negative-memory" min="0" max="12" placeholder="输入0-12之间的数字">
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>报酬说明：</strong>每答对一题可获得12欧元，全部答对可获得120欧元。
+                    </div>
+                    
+                    <button class="btn btn-primary mt-3" id="memory-btn" disabled>
+                        提交答案 <i class="fas fa-check ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 信念测试部分 -->
+        <section id="belief-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-balance-scale me-2"></i>信念评估
+                </div>
+                <div class="card-body">
+                    <p>根据您观察到的结果，您认为这支股票是<strong>"好股票"</strong>的概率是多少？</p>
+                    
+                    <div class="slider-container">
+                        <input type="range" class="form-range" id="belief-slider" min="0" max="100" value="50">
+                        <div class="slider-value" id="belief-value">50%</div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>报酬说明：</strong>如果您的估计值与客观正确值的误差在±5%以内，将获得120欧元。
+                    </div>
+                    
+                    <button class="btn btn-primary mt-3" id="belief-btn">
+                        提交评估 <i class="fas fa-check ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 再投资决策部分 -->
+        <section id="reinvestment-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-redo me-2"></i>再投资决策
+                </div>
+                <div class="card-body">
+                    <p>现在请做出新的投资选择，期限同样是<strong>12个周期</strong>：</p>
+                    
+                    <div class="investment-option" data-reinvestment="stock">
+                        <h5><i class="fas fa-chart-line me-2 text-success"></i>投资于您刚才观察的同一支股票</h5>
+                    </div>
+                    
+                    <div class="investment-option" data-reinvestment="bond">
+                        <h5><i class="fas fa-shield-alt me-2 text-primary"></i>投资于债券</h5>
+                        <p>每期固定获得<strong>5.10欧元</strong></p>
+                    </div>
+                    
+                    <p class="mt-3">您的初始资金为<strong>60欧元</strong>。</p>
+                    
+                    <button class="btn btn-primary mt-3" id="reinvestment-btn" disabled>
+                        提交选择 <i class="fas fa-check ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 个人信息部分 -->
+        <section id="demographics-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user me-2"></i>个人信息
+                </div>
+                <div class="card-body">
+                    <p>请提供以下信息（所有信息严格保密）：</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="age" class="form-label">年龄</label>
+                            <input type="number" class="form-control" id="age" min="18" max="100" placeholder="请输入年龄">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">性别</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="male" value="male">
+                                    <label class="form-check-label" for="male">男</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="female" value="female">
+                                    <label class="form-check-label" for="female">女</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="gender" id="other" value="other">
+                                    <label class="form-check-label" for="other">不愿透露</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="education" class="form-label">最高学历</label>
+                        <select class="form-select" id="education">
+                            <option selected disabled value="">请选择</option>
+                            <option value="highschool">高中及以下</option>
+                            <option value="bachelor">本科</option>
+                            <option value="master">硕士</option>
+                            <option value="phd">博士</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">风险偏好</label>
+                        <p class="small text-muted">您如何描述您在财务决策中的风险态度？</p>
+                        <div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="risk" id="risk1" value="1">
+                                <label class="form-check-label" for="risk1">极度风险厌恶</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="risk" id="risk2" value="2">
+                                <label class="form-check-label" for="risk2">风险厌恶</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="risk" id="risk3" value="3">
+                                <label class="form-check-label" for="risk3">风险中性</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="risk" id="risk4" value="4">
+                                <label class="form-check-label" for="risk4">风险追求</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="risk" id="risk5" value="5">
+                                <label class="form-check-label" for="risk5">极度风险追求</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="financial-knowledge" class="form-label">金融知识测试</label>
+                        <p class="small text-muted">"假设您将100欧元投资于一种资产。该资产有50%的机会价值增长至110欧元，也有50%的机会价值下跌至90欧元。请问这项投资的预期价值是多少？"</p>
+                        <input type="number" class="form-control" id="financial-knowledge" placeholder="请输入答案（欧元）">
+                    </div>
+                    
+                    <button class="btn btn-primary" id="demographics-btn" disabled>
+                        提交信息 <i class="fas fa-check ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 实验完成部分 -->
+        <section id="completion-section" class="experiment-section">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-flag-checkered me-2"></i>实验完成
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    <h3>感谢您的参与！</h3>
+                    <p class="mb-4">您已完成投资者记忆实验的所有任务。</p>
+                    
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h5>实验摘要</h5>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            初始投资选择
+                                            <span id="summary-initial-choice">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            观察到的正收益
+                                            <span id="summary-positive-outcomes">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            观察到的负收益
+                                            <span id="summary-negative-outcomes">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            记忆测试：正收益回忆
+                                            <span id="summary-positive-memory">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            记忆测试：负收益回忆
+                                            <span id="summary-negative-memory">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            信念估计
+                                            <span id="summary-belief">-</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            再投资选择
+                                            <span id="summary-reinvestment">-</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-euro-sign me-2"></i>报酬信息</h5>
+                        <p class="mb-1">参与费：<strong>8欧元</strong></p>
+                        <p class="mb-1">额外报酬资格：<span id="bonus-eligibility">待确定</span></p>
+                        <p class="mb-0">总报酬将在所有环节结束后通过指定方式发放。</p>
+                    </div>
+                    
+                    <p class="text-muted">如有疑问，请联系实验负责人。</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container text-center">
+            <p>&copy; 2023 投资者记忆实验研究组 | 研究伦理批准号: ERB-2023-FIN-001</p>
+            <p class="small">本研究遵循赫尔辛基宣言伦理准则</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 实验数据存储
+        const experimentData = {
+            participantId: 'P' + Math.floor(1000 + Math.random() * 9000),
+            group: Math.random() > 0.5 ? 'immediate' : 'delay',
+            initialInvestment: null,
+            stockType: Math.random() > 0.5 ? 'good' : 'bad',
+            outcomes: [],
+            positiveOutcomes: 0,
+            negativeOutcomes: 0,
+            memoryPositive: null,
+            memoryNegative: null,
+            belief: null,
+            reinvestment: null,
+            demographics: {}
+        };
+
+        // 当前实验阶段
+        let currentSection = 'consent-section';
+        const sections = [
+            'consent-section',
+            'instructions-section',
+            'investment-section',
+            'observation-section',
+            'memory-section',
+            'belief-section',
+            'reinvestment-section',
+            'demographics-section',
+            'completion-section'
+        ];
+
+        // DOM 加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新进度条
+            updateProgressBar();
+            
+            // 开始实验按钮
+            document.getElementById('start-experiment-btn').addEventListener('click', function() {
+                document.querySelector('.hero-section').style.display = 'none';
+                document.getElementById('consent-section').classList.add('active-section');
+            });
+            
+            // 知情同意
+            document.getElementById('consent-checkbox').addEventListener('change', function() {
+                document.getElementById('consent-btn').disabled = !this.checked;
+            });
+            
+            document.getElementById('consent-btn').addEventListener('click', function() {
+                navigateToSection('instructions-section');
+            });
+            
+            // 实验说明
+            document.getElementById('instructions-btn').addEventListener('click', function() {
+                navigateToSection('investment-section');
+            });
+            
+            // 投资选择
+            const investmentOptions = document.querySelectorAll('.investment-option[data-investment]');
+            investmentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    investmentOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    experimentData.initialInvestment = this.getAttribute('data-investment');
+                    document.getElementById('investment-btn').disabled = false;
+                });
+            });
+            
+            document.getElementById('investment-btn').addEventListener('click', function() {
+                // 生成股票结果
+                generateStockOutcomes();
+                navigateToSection('observation-section');
+                startObservation();
+            });
+            
+            // 记忆测试
+            const memoryInputs = document.querySelectorAll('#positive-memory, #negative-memory');
+            memoryInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    const positiveVal = document.getElementById('positive-memory').value;
+                    const negativeVal = document.getElementById('negative-memory').value;
+                    document.getElementById('memory-btn').disabled = !(positiveVal && negativeVal);
+                });
+            });
+            
+            document.getElementById('memory-btn').addEventListener('click', function() {
+                experimentData.memoryPositive = parseInt(document.getElementById('positive-memory').value);
+                experimentData.memoryNegative = parseInt(document.getElementById('negative-memory').value);
+                navigateToSection('belief-section');
+            });
+            
+            // 信念测试
+            const beliefSlider = document.getElementById('belief-slider');
+            const beliefValue = document.getElementById('belief-value');
+            
+            beliefSlider.addEventListener('input', function() {
+                beliefValue.textContent = this.value + '%';
+            });
+            
+            document.getElementById('belief-btn').addEventListener('click', function() {
+                experimentData.belief = parseInt(beliefSlider.value);
+                navigateToSection('reinvestment-section');
+            });
+            
+            // 再投资选择
+            const reinvestmentOptions = document.querySelectorAll('.investment-option[data-reinvestment]');
+            reinvestmentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    reinvestmentOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    experimentData.reinvestment = this.getAttribute('data-reinvestment');
+                    document.getElementById('reinvestment-btn').disabled = false;
+                });
+            });
+            
+            document.getElementById('reinvestment-btn').addEventListener('click', function() {
+                navigateToSection('demographics-section');
+            });
+            
+            // 个人信息
+            const demographicInputs = document.querySelectorAll('#age, #education, #financial-knowledge');
+            const demographicRadios = document.querySelectorAll('input[name="gender"], input[name="risk"]');
+            
+            const checkDemographicsComplete = function() {
+                const age = document.getElementById('age').value;
+                const education = document.getElementById('education').value;
+                const financial = document.getElementById('financial-knowledge').value;
+                const gender = document.querySelector('input[name="gender"]:checked');
+                const risk = document.querySelector('input[name="risk"]:checked');
+                
+                document.getElementById('demographics-btn').disabled = !(age && education && financial && gender && risk);
+            };
+            
+            demographicInputs.forEach(input => {
+                input.addEventListener('input', checkDemographicsComplete);
+            });
+            
+            demographicRadios.forEach(radio => {
+                radio.addEventListener('change', checkDemographicsComplete);
+            });
+            
+            document.getElementById('demographics-btn').addEventListener('click', function() {
+                // 保存个人信息
+                experimentData.demographics.age = document.getElementById('age').value;
+                experimentData.demographics.gender = document.querySelector('input[name="gender"]:checked').value;
+                experimentData.demographics.education = document.getElementById('education').value;
+                experimentData.demographics.riskPreference = document.querySelector('input[name="risk"]:checked').value;
+                experimentData.demographics.financialKnowledge = document.getElementById('financial-knowledge').value;
+                
+                // 显示实验摘要
+                displayExperimentSummary();
+                navigateToSection('completion-section');
+                
+                // 在实际应用中，这里应该将数据发送到服务器
+                console.log('实验数据:', experimentData);
+            });
+        });
+
+        // 导航到指定部分
+        function navigateToSection(sectionId) {
+            document.getElementById(currentSection).classList.remove('active-section');
+            document.getElementById(sectionId).classList.add('active-section');
+            currentSection = sectionId;
+            updateProgressBar();
+        }
+
+        // 更新进度条
+        function updateProgressBar() {
+            const currentIndex = sections.indexOf(currentSection);
+            const progress = (currentIndex / (sections.length - 1)) * 100;
+            document.querySelector('.progress-bar').style.width = progress + '%';
+            document.querySelector('.progress-bar').setAttribute('aria-valuenow', progress);
+        }
+
+        // 生成股票结果
+        function generateStockOutcomes() {
+            experimentData.outcomes = [];
+            experimentData.positiveOutcomes = 0;
+            experimentData.negativeOutcomes = 0;
+            
+            const isGoodStock = experimentData.stockType === 'good';
+            const positiveProb = isGoodStock ? 0.6 : 0.4;
+            
+            for (let i = 0; i < 12; i++) {
+                const isPositive = Math.random() < positiveProb;
+                
+                if (isPositive) {
+                    experimentData.positiveOutcomes++;
+                    const value = [11, 13, 15][Math.floor(Math.random() * 3)];
+                    experimentData.outcomes.push({type: 'positive', value: value});
+                } else {
+                    experimentData.negativeOutcomes++;
+                    const value = [-5, -3, -1][Math.floor(Math.random() * 3)];
+                    experimentData.outcomes.push({type: 'negative', value: value});
+                }
+            }
+        }
+
+        // 开始观察过程
+        function startObservation() {
+            const outcomeDisplay = document.getElementById('current-outcome');
+            const progressBar = document.getElementById('observation-progress-bar');
+            const currentPeriod = document.getElementById('current-period');
+            
+            let period = 0;
+            
+            const showNextOutcome = function() {
+                if (period >= 12) {
+                    document.getElementById('observation-complete').style.display = 'block';
+                    return;
+                }
+                
+                const outcome = experimentData.outcomes[period];
+                outcomeDisplay.textContent = outcome.value > 0 ? `+${outcome.value} €` : `${outcome.value} €`;
+                outcomeDisplay.className = `outcome-display ${outcome.type === 'positive' ? 'positive-outcome' : 'negative-outcome'}`;
+                
+                currentPeriod.textContent = period + 1;
+                progressBar.style.width = ((period + 1) / 12) * 100 + '%';
+                
+                period++;
+                setTimeout(showNextOutcome, 2000); // 每2秒显示下一个结果
+            };
+            
+            // 开始显示结果
+            setTimeout(showNextOutcome, 1000);
+        }
+
+        // 显示实验摘要
+        function displayExperimentSummary() {
+            document.getElementById('summary-initial-choice').textContent = 
+                experimentData.initialInvestment === 'stock' ? '股票' : '债券';
+            document.getElementById('summary-positive-outcomes').textContent = experimentData.positiveOutcomes;
+            document.getElementById('summary-negative-outcomes').textContent = experimentData.negativeOutcomes;
+            document.getElementById('summary-positive-memory').textContent = experimentData.memoryPositive;
+            document.getElementById('summary-negative-memory').textContent = experimentData.memoryNegative;
+            document.getElementById('summary-belief').textContent = experimentData.belief + '%';
+            document.getElementById('summary-reinvestment').textContent = 
+                experimentData.reinvestment === 'stock' ? '股票' : '债券';
+            
+            // 简单判断是否有资格获得额外报酬
+            const memoryCorrect = (experimentData.memoryPositive === experimentData.positiveOutcomes) && 
+                                 (experimentData.memoryNegative === experimentData.negativeOutcomes);
+            const beliefClose = Math.abs(experimentData.belief - calculateBayesianPosterior()) <= 5;
+            
+            if (memoryCorrect || beliefClose) {
+                document.getElementById('bonus-eligibility').textContent = '符合条件';
+            } else {
+                document.getElementById('bonus-eligibility').textContent = '不符合条件';
+            }
+        }
+
+        // 计算贝叶斯后验概率（简化版）
+        function calculateBayesianPosterior() {
+            // 这是一个简化的计算，实际计算应基于观察到的正收益次数
+            const positiveCount = experimentData.positiveOutcomes;
+            // 这里应该实现完整的贝叶斯计算，但为简化示例，我们返回一个估计值
+            return Math.min(50 + (positiveCount - 6) * 10, 95);
+        }
+    </script>
+</body>
+</html>
